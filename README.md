@@ -28,7 +28,9 @@
 
 - `storage-analyzer` 的原始作者是 **数字生命卡兹克**，上游仓库 [KKKKhazix/khazix-skills](https://github.com/KKKKhazix/khazix-skills)，MIT 许可，README 里写明可自由使用、修改、再分发。
 - 本目录内附上游 MIT 许可原文 [`skills/storage-analyzer/LICENSE`](skills/storage-analyzer/LICENSE)，版权归数字生命卡兹克。
-- 我在它基础上补的是 **macOS 侧能真跑通的那部分**：`scripts/scan_mac.py`（本机只读扫描）与 `scripts/build_report.py`（macOS 上实际产出报告的适配版）。上游还有 `server.py`（网页里一键删除）与报告模板，本包未附带，需要的话去上游仓库取。
+- 本包收录的是**上游完整版**：`SKILL.md`、`scripts/scan.py`、`scripts/server.py`（网页里一键删除）、`scripts/build_report.py`、`assets/report_template.html`、双平台 `references/`。
+- 顺带一个提醒：号主本机原先装的那份是**精简版**（`SKILL.md` 只有 2,412 字节，上游完整版 11,410），缺 `server.py` 与报告模板，跑起来才发现功能不全。装完先 `wc -c` 比字节数，别信文件名。
+- 号主在 macOS 上自己跑通的三份也一并放在里面：`scripts/scan_mac.py`、`scripts/build_report_mac.py`、`references/macos-号主实测.md`（六条只读命令与五个真实坑）。
 - 各条目如另有许可，以条目目录内的 `LICENSE` 为准。
 
 ## 有问题

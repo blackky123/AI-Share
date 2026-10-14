@@ -1,32 +1,34 @@
-# macOS 侧的注意点与踩坑
+# macOS 数据布局与分级参考
 
-这份是号主在自己那台 2018 款 256 GB 的 MacBook Pro 上真跑出来的，不是照抄上游文档。
+分析 macOS 扫描结果时读这份。讲"东西存在哪、怎么辨认、归哪一级"。
 
-## 只读体检的六条命令
+## 关键目录
 
-```bash
-df -k /System/Volumes/Data                       # 可用空间取 KB 再换算，别用 df -h 的目测值
-du -sh ~/* ~/.[a-z]* 2>/dev/null | sort -h | tail -20   # 家目录一级大头（含隐藏目录）
-du -sh ~/Library/Caches/* 2>/dev/null | sort -h | tail -10   # 缓存里到底谁最大
-du -sh ~/Library/Developer 2>/dev/null           # 模拟器与旧 Xcode 常年的重灾区
-tmutil listlocalsnapshots /                      # APFS 本地快照，只返回表头就是没有
-du -sh ~/.Trash 2>/dev/null                      # 废纸篓
-```
+| 目录 | 装什么 | 典型分级 |
+|---|---|---|
+| `~/Library/Caches/*` | 应用/工具缓存（浏览器、Homebrew、pip、playwright） | 🟢 可自动清 |
+| `~/.cache/*`、`~/.npm`、`~/.cargo`、`~/.gradle`、`~/.m2` | 开发缓存 | 🟢 |
+| `~/Library/Developer/Xcode/DerivedData`、`CoreSimulator` | Xcode 构建/模拟器 | 🟢 |
+| `~/Library/Containers/<UUID 或 bundleid>` | 沙盒应用数据（聊天记录、离线视频、设置） | 🟡 多为用户数据 |
+| `~/Library/Application Support/*` | 应用数据（Chrome Profile、Claude VM、飞书） | 🟡 |
+| `~/Downloads` 里的 .dmg/.pkg | 安装包残留 | 🟢 |
+| `/Applications/*.app` | 应用本体 | 🔴 仅当重复/想卸时上灯，否则归蓝色 |
+| 系统文件、APFS 本地快照 | 系统 | 不上灯，归蓝色"系统及其他" |
 
-## 五个真实踩坑
+## 辨认"神秘 UUID 容器"
 
-1. **隐藏目录才是大头。** 图形界面看不到 `~/.workbuddy`、`~/.hermes` 这一类，实测它们比桌面加下载夹大一个数量级。
-2. **缓存常常是长尾。** 我这台 4.3 GB 的 `~/Library/Caches`，最大单项只有 52 MB，逐个清是白费力气。先看最大项有多大，再决定要不要清。
-3. **逻辑体积会骗人。** Chrome 的签名副本按 `du` 算 38.12 GiB，实测删掉两份，可用空间一次没动、一次负 2 MB。原因是 APFS 共享块，同一份数据被两处引用各自计数。**判回收量只认 `df` 差值。**
-4. **废纸篓删了不等于空间回来。** macOS 删除默认进废纸篓，磁盘见底时这一步会让后续操作更危险。见底时直接删。
-5. **被进程引用的目录不是残留。** 有份"看起来是垃圾"的副本，被一个跑了一天多的无头浏览器进程引用着。动手前先 `lsof` 或看进程列表。
+`~/Library/Containers/` 下 UUID 命名的大目录，要查清属于哪个 App：
+- `ls` 进 `Data/Documents/`、`Data/Library/`，找带 bundle id 的子目录（如 `com.bilibili.bbad` → 哔哩哔哩）
+- 大头常藏在隐藏目录（如 `.Downloads/` 里的 `.bilitask` 离线视频）
+- 仍只读，别动文件
 
-## 报告生成脚本的口径
+## 间接释放（写进 long_term，不上红灯）
 
-`scripts/build_report.py` 输出的是单文件 HTML，读法固定：磁盘总览 → 占用排行 → 执行建议 → 三档可折叠卡片 → 长期建议。
+- 系统"可清除空间"磁盘紧张时自动回收
+- 重启释放部分 swap / 临时快照
+- `brew cleanup --prune=all`、清 Xcode DerivedData
+- 调整 Time Machine 本地快照保留策略
 
-两点要求：估算一律给区间不给单点（共享块的存在让单点必然不准）；报告里必须写明哪些没验过，例如没做真机截图自检时，布局以真机打开为准。
+## 删除机制
 
-## 与 Windows 侧的差异
-
-上游 `scripts/scan.py` 扫的是 `user_profile / appdata / temp / downloads / program_files`。macOS 对应的是 `~ / ~/Library（Caches、Containers、Application Support、Developer）/ /private/var / /Applications`。回收站位置也不同，macOS 在 `~/.Trash`，Windows 在 `$Recycle.Bin` 下按用户 SID 分目录。
+`server.py` 在 macOS 用 osascript 调访达入废纸篓；首次弹自动化授权，点允许。
