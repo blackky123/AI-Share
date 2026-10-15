@@ -39,5 +39,6 @@
 
 - 本 skill 是我自建的，但机制不是凭空来的。`SKILL.md` 末行逐条署名了借鉴来源：四个外部开源的同类提示词（mseok/dot 的 devils-advocate、axiomantic/spellbook 的 devils-advocate、gpt-devils-advocate-reviewer、CRITIC Framework），加我自家另外四个 skill 的做法（code-judge 的分级与报告、launch-guardian 的"不找不痛不痒的问题"、evidence-driven-analysis 的偏误防范、hv-analysis 的写作风格与质检清单）。
 - 七道工序、两张词表、六类对象的分清单、评审者六种偏误、三条一票否决、报告模板，是我自己长出来的部分。
-- 许可：**这一条我先空着，等号主定**。定之前按"可自由取用与修改、转载请留本仓库地址"理解，别当作已发布的正式授权文本。
+- 许可：**MIT**，见本目录 [`LICENSE`](LICENSE)。三个文件（`SKILL.md` 与两份 `references/`）都可以自由使用、修改、再分发，不用问我。
+- 只有一条请求：这个 skill 是我自己每天在用的，改坏了别回来找我背锅；对外转载的话，把本仓库地址带上就行。
 - 有问题公众号留言：**小黑斯基**。
