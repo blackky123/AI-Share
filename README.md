@@ -33,7 +33,6 @@
 - 顺带一个提醒：号主本机原先装的那份是**精简版**（`SKILL.md` 只有 2,412 字节，上游完整版 11,410），缺 `server.py` 与报告模板，跑起来才发现功能不全。装完先 `wc -c` 比字节数，别信文件名。
 - 号主在 macOS 上自己跑通的三份也一并放在里面：`scripts/scan_mac.py`、`scripts/build_report_mac.py`、`references/macos-号主实测.md`（六条只读命令与五个真实坑）。
 - `devil-advocate-reviewer` 是我自建的，**MIT 许可**，见 [`skills/devil-advocate-reviewer/LICENSE`](skills/devil-advocate-reviewer/LICENSE)。机制上借鉴了四个外部开源的同类提示词与我自家另外四个 skill 的做法，逐条署名写在该条目 `SKILL.md` 末行。
-- 贴图与卡片风格另有一处来源标注：本号卡片视觉借鉴**稚拙护符插画风**（小小东），与文章内配图同源，不在本仓库文件内。
 - 各条目如另有许可，以条目目录内的 `LICENSE` 为准。
 
 ## 有问题
