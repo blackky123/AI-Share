@@ -8,12 +8,13 @@
 |---|---|---|
 | storage-analyzer | 只读扫描整机磁盘占用，把每一项分成"可自动清理／需人工判断／谨慎清理"三档，生成交互式 HTML 报告 | [`skills/storage-analyzer/`](skills/storage-analyzer/) |
 | devil-advocate-reviewer（杠精评审官） | 把 AI 从"讨好型助手"切成"对抗型评审"：每条批评要写成最强版本、要能在一周内验证、最后给四档裁决。我自己用它审自己的方案，八份报告没一次放我过 | [`skills/devil-advocate-reviewer/`](skills/devil-advocate-reviewer/) |
+| brainstorming-workshop（多角色头脑风暴工作坊） | 让几个 AI 角色先各自独立想、再合起来评：动态选角色、隔离发散、去重融合、主会话收拢，高分创意必须落到一个最小验证动作 | [`skills/brainstorming-workshop/`](skills/brainstorming-workshop/) |
 
 ## 怎么用（三步，两个条目通用）
 
 1. 把 `skills/<条目名>/` 整个目录放进你的技能目录。WorkBuddy 在 macOS 是 `~/.workbuddy/skills/`，其他 Agent 客户端放它读 skills 的那个位置。
-2. 重启客户端，加载它：清理那条说的是**加载 storage-analyzer skill，帮我全面盘点一下本机**；杠精那条是**加载杠精评审 skill**，然后接一句**评一下你上一条刚给我的那个方案**。
-3. 看产物。清理那条先看三档分级，绿色那档可以整批放行，黄色那档一项一项问，红色那档别让它碰；杠精那条先看一句话结论与裁决档位，再逐条看你愿不愿意做它给的验证动作。
+2. 重启客户端，加载它：清理那条说的是**加载 storage-analyzer skill，帮我全面盘点一下本机**；杠精那条是**加载杠精评审 skill**，然后接一句**评一下你上一条刚给我的那个方案**；头脑风暴那条是**加载 brainstorming-workshop skill，帮我把这个项目初期想法发散一遍**。
+3. 看产物。清理那条先看三档分级，绿色那档可以整批放行，黄色那档一项一项问，红色那档别让它碰；杠精那条先看一句话结论与裁决档位，再逐条看你愿不愿意做它给的验证动作；头脑风暴那条先看想法池和交叉洞察，再看候选方案与优先验证项。
 
 ## 用 storage-analyzer 之前，五条我建议你先看
 
@@ -33,6 +34,7 @@
 - 顺带一个提醒：号主本机原先装的那份是**精简版**（`SKILL.md` 只有 2,412 字节，上游完整版 11,410），缺 `server.py` 与报告模板，跑起来才发现功能不全。装完先 `wc -c` 比字节数，别信文件名。
 - 号主在 macOS 上自己跑通的三份也一并放在里面：`scripts/scan_mac.py`、`scripts/build_report_mac.py`、`references/macos-号主实测.md`（六条只读命令与五个真实坑）。
 - `devil-advocate-reviewer` 是我自建的，**MIT 许可**，见 [`skills/devil-advocate-reviewer/LICENSE`](skills/devil-advocate-reviewer/LICENSE)。机制上借鉴了四个外部开源的同类提示词与我自家另外四个 skill 的做法，逐条署名写在该条目 `SKILL.md` 末行。
+- `brainstorming-workshop` 是我自建的，**MIT 许可**，见 [`skills/brainstorming-workshop/LICENSE`](skills/brainstorming-workshop/LICENSE)。方法依据（The Virtual Roundtable、Maestro、ThinkTank 等论文）逐条写在该条目 `references/research-notes.md`，只作设计启发，不作效果证据。
 - 各条目如另有许可，以条目目录内的 `LICENSE` 为准。
 
 ## 有问题
