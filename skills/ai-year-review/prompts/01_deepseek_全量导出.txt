@@ -1,0 +1,1 @@
+我已经在Chrome里面打开了登录好的deepseek，你能不能用computer use 帮我把我账号里deepseek所以的会话和记录按照现有结构，全量采集下来，做在一个本地的HTML里面，我要做年度盘点，模拟deepseek真实的界面帮我复刻下来

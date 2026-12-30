@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>我的全部提问 · 可检索</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="wrap plist">
+  <div class="top">
+    <div>
+      <h1>我的全部提问</h1>
+      <p>六个平台合计 <b id="total">—</b> 次提问 ｜ 点任意一条回到原会话 ｜ 支持按平台筛选与关键词高亮</p>
+    </div>
+    <div class="badge"><span class="dot"></span><span>Windows 本机 · 离线文档</span></div>
+  </div>
+
+  <div style="margin:20px 0 12px" class="pbar">
+    <input id="q" placeholder="搜索提问内容 / 会话标题…（空格分隔多个关键词）" autocomplete="off">
+    <span id="chips"></span>
+  </div>
+  <div id="hint" class="hint" style="padding-left:0"></div>
+  <div id="plist"></div>
+  <button class="more" id="more" style="display:none">加载更多</button>
+  <div style="margin:26px 0 10px"><a class="navlink" href="index.html">← 返回年度总览</a></div>
+</div>
+
+<script src="assets/agents.js"></script>
+<script src="data/prompts.js"></script>
+<script>
+const AG = Object.fromEntries(window.AGENTS.map(a => [a.key, a]));
+const ORDER = window.AGENTS.map(a => a.key);
+const ALL = window.PROMPTS || [];
+const esc = s => (s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+document.getElementById('total').textContent = ALL.length.toLocaleString();
+
+let curAgent = 'all', kw = [], shown = 0;
+const PAGE = 120;
+const listEl = document.getElementById('plist');
+const moreEl = document.getElementById('more');
+
+document.getElementById('chips').innerHTML =
+  `<span class="chip on" data-k="all">全部 ${ALL.length}</span> ` +
+  ORDER.map(k => `<span class="chip" data-k="${k}">${AG[k].name} ${ALL.filter(x => x.a === k).length}</span>`).join(' ');
+document.querySelectorAll('.chip').forEach(c => c.onclick = () => {
+  document.querySelectorAll('.chip').forEach(x => x.classList.remove('on'));
+  c.classList.add('on'); curAgent = c.dataset.k; reset();
+});
+
+function matched() {
+  return ALL.filter(x => (curAgent === 'all' || x.a === curAgent) &&
+    (!kw.length || kw.every(w => (x.t || '').toLowerCase().includes(w) || (x.st || '').toLowerCase().includes(w))));
+}
+
+function hl(text) {
+  let s = esc(text);
+  kw.forEach(w => {
+    if (!w) return;
+    try { s = s.replace(new RegExp('(' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi'), '<mark>$1</mark>'); } catch (e) {}
+  });
+  return s;
+}
+
+function renderMore() {
+  const arr = matched();
+  document.getElementById('hint').textContent = `共 ${arr.length.toLocaleString()} 条` + (kw.length ? `（关键词：${kw.join(' ')}）` : '');
+  const slice = arr.slice(shown, shown + PAGE);
+  listEl.insertAdjacentHTML('beforeend', slice.map(x => {
+    const a = AG[x.a] || { name: x.a, icon: '' };
+    return `<a class="pitem" href="detail.html?agent=${x.a}&id=${encodeURIComponent(x.s)}" target="_blank">
+      <div class="ph"><img src="${a.icon}" alt=""><b>${a.name}</b><span>${esc(x.st || '')}</span><span style="margin-left:auto">${x.n} 字</span></div>
+      <div class="pt">${hl((x.t || '').slice(0, 600))}${(x.t || '').length > 600 ? '…' : ''}</div>
+    </a>`;
+  }).join(''));
+  shown += slice.length;
+  moreEl.style.display = shown < arr.length ? '' : 'none';
+  moreEl.textContent = `加载更多（已显示 ${shown} / ${arr.length}）`;
+}
+
+function reset() { shown = 0; listEl.innerHTML = ''; renderMore(); }
+
+document.getElementById('q').oninput = e => {
+  kw = e.target.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  reset();
+};
+moreEl.onclick = renderMore;
+window.addEventListener('scroll', () => {
+  if (window.innerHeight + window.scrollY > document.body.offsetHeight - 300 && shown < matched().length) renderMore();
+});
+reset();
+</script>
+</body>
+</html>

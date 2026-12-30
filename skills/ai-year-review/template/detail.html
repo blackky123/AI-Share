@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>会话记录</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="skin-app">
+<div class="app">
+  <aside class="side">
+    <div class="side-head">
+      <div class="brand">
+        <img id="brandIcon" src="" alt="">
+        <div class="t" id="brandName">会话记录</div>
+        <div class="cnt" id="brandCount"></div>
+      </div>
+      <div class="cta" id="cta">新建会话</div>
+      <input class="search" id="search" placeholder="搜索会话标题 / 内容…" autocomplete="off">
+      <div class="plats" id="plats"></div>
+    </div>
+    <div class="list" id="list"><div class="empty">正在载入…</div></div>
+    <div class="side-foot">
+      <a href="index.html">← 返回首页</a>
+      <a href="prompts.html">全部提问</a>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="bar">
+      <div class="tt">
+        <div class="t" id="tTitle">选择左侧会话</div>
+        <div class="me" id="tMeta"></div>
+      </div>
+      <div class="rg">
+        <a class="home" href="index.html">← 返回首页</a>
+        <button id="btnTop">回到顶部</button>
+      </div>
+    </div>
+    <div class="thread" id="thread"><div class="empty">从左侧选择一场会话，查看完整记录</div></div>
+  </main>
+</div>
+
+<script src="assets/agents.js"></script>
+<script>
+const AG = Object.fromEntries(window.AGENTS.map(a => [a.key, a]));
+const ORDER = window.AGENTS.map(a => a.key);
+const SKIN = (() => { const q = new URLSearchParams(location.search).get('agent'); return AG[q] ? q : ORDER[0]; })();
+const wantId = new URLSearchParams(location.search).get('id');
+document.body.dataset.skin = SKIN;
+
+const CTA = { workbuddy: '＋ 新建任务', doubao: '＋ 开启新对话', qwen: '＋ 新建任务', qoder: '＋ 新建会话', raccoon: '＋ 开启新对话', hermes: '＋ 新会话' };
+const THINK_LABEL = { workbuddy: '思考', qoder: '思考', doubao: '深度思考', qwen: '深度思考', raccoon: '深度思考', hermes: '推理过程' };
+
+const el = id => document.getElementById(id);
+const esc = s => (s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const fmt = n => (n || 0).toLocaleString();
+const shortAtt = s => (s || '')
+  .replace(/@image-local-v1:[A-Za-z0-9+/=]+/g, '@[图片附件]')
+  .replace(/[A-Za-z0-9+/=]{160,}/g, m => `[长串省略 ${m.length} 字]`);
+
+/* ---------- 轻量 Markdown ---------- */
+function inline(s) {
+  return s
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
+    .replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<i>$2</i>')
+    .replace(/~~([^~]+)~~/g, '<s>$1</s>')
+    .replace(/\[([^\]]{1,120})\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noreferrer">$1</a>');
+}
+function md(text) {
+  const lines = (text || '').replace(/\r/g, '').split('\n');
+  let out = [], i = 0;
+  while (i < lines.length) {
+    const line = lines[i];
+    if (/^```/.test(line)) {
+      const buf = []; i++;
+      while (i < lines.length && !/^```/.test(lines[i])) { buf.push(lines[i]); i++; }
+      i++;
+      out.push('<pre><code>' + esc(buf.join('\n')) + '</code></pre>');
+      continue;
+    }
+    if (/^\s*$/.test(line)) { i++; continue; }
+    if (/^\s*(-{3,}|\*{3,})\s*$/.test(line)) { out.push('<hr>'); i++; continue; }
+    const h = line.match(/^(#{1,4})\s+(.*)$/);
+    if (h) { out.push(`<h${Math.min(4, h[1].length)}>${inline(esc(h[2]))}</h${Math.min(4, h[1].length)}>`); i++; continue; }
+    if (/^\s*([-*+])\s+/.test(line) || /^\s*\d+[.)]\s+/.test(line)) {
+      const ordered = /^\s*\d+[.)]\s+/.test(line);
+      const items = [];
+      while (i < lines.length && (/^\s*([-*+])\s+/.test(lines[i]) || /^\s*\d+[.)]\s+/.test(lines[i]))) {
+        items.push('<li>' + inline(esc(lines[i].replace(/^\s*([-*+]|\d+[.)])\s+/, ''))) + '</li>');
+        i++;
+      }
+      out.push((ordered ? '<ol>' : '<ul>') + items.join('') + (ordered ? '</ol>' : '</ul>'));
+      continue;
+    }
+    if (/^\s*\|.*\|\s*$/.test(line) && i + 1 < lines.length && /^\s*\|[\s:|-]+\|\s*$/.test(lines[i + 1])) {
+      const cells = r => r.trim().replace(/^\||\|$/g, '').split('|').map(c => inline(esc(c.trim())));
+      const head = cells(lines[i]); i += 2;
+      const body = [];
+      while (i < lines.length && /^\s*\|.*\|\s*$/.test(lines[i])) { body.push('<tr>' + cells(lines[i]).map(c => `<td>${c}</td>`).join('') + '</tr>'); i++; }
+      out.push('<table><thead><tr>' + head.map(c => `<th>${c}</th>`).join('') + '</tr></thead><tbody>' + body.join('') + '</tbody></table>');
+      continue;
+    }
+    if (/^>\s?/.test(line)) {
+      const buf = [];
+      while (i < lines.length && /^>\s?/.test(lines[i])) { buf.push(lines[i].replace(/^>\s?/, '')); i++; }
+      out.push('<blockquote>' + buf.map(x => inline(esc(x))).join('<br>') + '</blockquote>');
+      continue;
+    }
+    const buf = [];
+    while (i < lines.length && !/^\s*$/.test(lines[i]) && !/^```/.test(lines[i]) && !/^#{1,4}\s/.test(lines[i])
+      && !/^\s*([-*+]|\d+[.)])\s+/.test(lines[i]) && !/^\s*\|.*\|\s*$/.test(lines[i]) && !/^>\s?/.test(lines[i])) {
+      buf.push(inline(esc(lines[i]))); i++;
+    }
+    out.push('<p>' + buf.join('<br>') + '</p>');
+  }
+  return out.join('');
+}
+
+/* ---------- 侧栏 ---------- */
+el('plats').innerHTML = ORDER.map(k => `<a class="${k === SKIN ? 'on' : ''}" href="detail.html?agent=${k}"><img src="${AG[k].icon}" alt="">${AG[k].short || AG[k].name}</a>`).join('');
+el('brandIcon').src = AG[SKIN].icon;
+el('brandName').textContent = AG[SKIN].name;
+el('cta').textContent = CTA[SKIN] || '新建会话';
+document.title = AG[SKIN].name + ' 会话记录';
+
+function buildSide(sessions) {
+  const groups = new Map();
+  sessions.slice().sort((a, b) => b.startTs - a.startTs).forEach(s => {
+    if (!groups.has(s.group)) groups.set(s.group, []);
+    groups.get(s.group).push(s);
+  });
+  const gs = [...groups.entries()].sort((a, b) => b[1][0].startTs - a[1][0].startTs);
+  let html = '';
+  for (const [g, arr] of gs) {
+    html += `<div class="grp"><div class="grp-h"><span class="arw">▼</span><b>${esc(g)}</b><span class="n">${arr.length}</span></div><div class="items">`;
+    for (const s of arr) {
+      html += `<div class="item" data-id="${esc(s.id)}" title="${esc(s.title)}">
+        <span class="ti">${esc(s.title)}</span>
+        <span class="me"><span>${(s.start || '').slice(5, 16)}</span><span>${s.turns} 次提问</span><span>${(s.userChars / 1000).toFixed(1)}k 字</span></span>
+      </div>`;
+    }
+    html += '</div></div>';
+  }
+  el('list').innerHTML = html || '<div class="empty">无会话</div>';
+  el('list').querySelectorAll('.grp-h').forEach(h => h.onclick = () => h.parentElement.classList.toggle('closed'));
+  el('list').querySelectorAll('.item').forEach(it => it.onclick = () => open(it.dataset.id, true));
+}
+
+/* ---------- 会话正文 ---------- */
+function renderParts(parts) {
+  let html = '';
+  for (const p of parts || []) {
+    if (p.t === 'text') {
+      html += md(shortAtt(p.c || ''));
+    } else if (p.t === 'think') {
+      const c = p.c || '';
+      html += `<div class="think"><div class="think-h"><span>✦ ${THINK_LABEL[SKIN] || '思考'} · ${fmt(c.length)} 字</span><span class="tg">展开</span></div><div class="think-b">${esc(c)}</div></div>`;
+    } else if (p.t === 'tool') {
+      const a = (p.a || '').replace(/\s+/g, ' ').trim();
+      const bad = p.st === 'err';
+      html += `<div class="tool${bad ? ' err' : ''}"><div class="tool-h"><span class="dot"></span><span class="tn">${esc(p.n || 'tool')}</span><span class="ta">${esc(a)}</span><span class="tg">展开</span></div>
+        <div class="tool-b"><div class="lab">入参</div><pre>${esc(p.a || '（无）')}</pre>
+        <div class="lab">结果${bad ? ' · 失败' : ''}</div><pre>${esc(p.r || '（无结果记录）')}</pre></div></div>`;
+    } else if (p.t === 'err') {
+      html += `<div class="errline">${esc(p.c || '')}</div>`;
+    }
+  }
+  return html;
+}
+
+function renderThread(s) {
+  let html = `<div class="thread-in">`;
+  let lastDay = '';
+  const icon = AG[SKIN].icon;
+  for (const m of s.msgs || []) {
+    const day = m.ts ? new Date(m.ts).toLocaleDateString('zh-CN') : '';
+    if (day && day !== lastDay) { html += `<div class="divider">${day}</div>`; lastDay = day; }
+    if (m.r === 'u') {
+      const txt = (m.parts || []).filter(p => p.t === 'text').map(p => p.c).join('\n');
+      if (!txt) continue;
+      html += `<div class="msg-u"><div class="bubble">${esc(shortAtt(txt))}</div></div>`;
+    } else if (m.r === 'a') {
+      const body = renderParts(m.parts);
+      if (!body) continue;
+      html += `<div class="msg-a"><img class="avatar" src="${icon}" alt=""><div class="ai-body">${body}</div></div>`;
+    } else if (m.r === 'x') {
+      html += `<div class="ctx"><div class="ctx-h"><span>📎 系统注入的上下文 · ${fmt((m.t || '').length)} 字</span><span class="tg">展开</span></div><div class="ctx-b">${esc(m.t || '')}</div></div>`;
+    }
+  }
+  html += `</div>`;
+  el('thread').innerHTML = html;
+  const th = el('thread');
+  th.querySelectorAll('.think-h').forEach(h => h.onclick = () => {
+    const b = h.parentElement; b.classList.toggle('open');
+    h.querySelector('.tg').textContent = b.classList.contains('open') ? '收起' : '展开';
+  });
+  th.querySelectorAll('.tool-h').forEach(h => h.onclick = () => {
+    const b = h.parentElement; b.classList.toggle('open');
+    h.querySelector('.tg').textContent = b.classList.contains('open') ? '收起' : '展开';
+  });
+  th.querySelectorAll('.ctx-h').forEach(h => h.onclick = () => {
+    const b = h.parentElement; b.classList.toggle('open');
+    h.querySelector('.tg').textContent = b.classList.contains('open') ? '收起' : '展开';
+  });
+  th.scrollTop = 0;
+}
+
+let DATA = [];
+function open(id, push) {
+  const s = DATA.find(x => x.id === id) || DATA[0];
+  if (!s) return;
+  el('list').querySelectorAll('.item').forEach(i => i.classList.toggle('on', i.dataset.id === s.id));
+  el('tTitle').textContent = s.title;
+  el('tMeta').innerHTML = `${s.group ? `<span class="proj" title="项目文件夹">${esc(s.group)}</span>` : ''}
+     <span>${s.start || ''}${s.end && s.end !== s.start ? ' → ' + s.end.slice(5) : ''}</span>
+     <span>${s.turns} 次提问</span><span>输入 ${fmt(s.userChars)} 字</span><span>输出 ${fmt(s.aiChars)} 字</span>
+     ${s.tools ? `<span>工具 ${fmt(s.tools)} 次</span>` : ''}${s.thinks ? `<span>思考 ${fmt(s.thinks)} 块</span>` : ''}
+     ${s.model ? `<span>模型 ${esc(s.model)}</span>` : ''}`;
+  renderThread(s);
+  document.title = s.title + ' · ' + AG[SKIN].name;
+  if (push) history.replaceState(null, '', `detail.html?agent=${SKIN}&id=${encodeURIComponent(s.id)}`);
+  const active = el('list').querySelector('.item.on');
+  if (active) active.scrollIntoView({ block: 'nearest' });
+}
+
+el('search').oninput = e => {
+  const q = e.target.value.trim().toLowerCase();
+  el('list').querySelectorAll('.item').forEach(it => {
+    const hit = !q || it.title.toLowerCase().includes(q);
+    it.style.display = hit ? '' : 'none';
+  });
+  el('list').querySelectorAll('.grp').forEach(g => {
+    const any = [...g.querySelectorAll('.item')].some(i => i.style.display !== 'none');
+    g.style.display = any ? '' : 'none';
+  });
+};
+el('btnTop').onclick = () => el('thread').scrollTo({ top: 0, behavior: 'smooth' });
+
+const sc = document.createElement('script');
+sc.src = 'data/' + SKIN + '.js';
+sc.onload = () => {
+  DATA = (window.AGENT_DATA && window.AGENT_DATA[SKIN]) || [];
+  const turns = DATA.reduce((a, s) => a + s.turns, 0);
+  el('brandCount').textContent = `${DATA.length} 场 · ${fmt(turns)} 次提问`;
+  buildSide(DATA);
+  open(wantId || (DATA.length ? DATA[DATA.length - 1].id : null), true);
+};
+sc.onerror = () => { el('list').innerHTML = '<div class="empty">数据文件缺失：data/' + SKIN + '.js</div>'; };
+document.head.appendChild(sc);
+</script>
+</body>
+</html>

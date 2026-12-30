@@ -1,0 +1,64 @@
+{
+  "agents": [
+    {
+      "key": "workbuddy",
+      "name": "WorkBuddy",
+      "short": "WorkBuddy",
+      "desc": "桌面 Agent · 本地工作空间",
+      "color": "#12a17a",
+      "icon": "assets/workbuddy.png",
+      "adapter": "workbuddy",
+      "note": "~/.workbuddy/projects/<项目>/<会话>.jsonl"
+    },
+    {
+      "key": "doubao",
+      "name": "豆包",
+      "short": "豆包",
+      "desc": "Agent 模式 · 任务执行",
+      "color": "#3d6bff",
+      "icon": "assets/doubao.png",
+      "adapter": "doubao",
+      "note": "仅 Agent 模式轨迹；普通聊天在服务端，本地库加密"
+    },
+    {
+      "key": "qwen",
+      "name": "千问办公",
+      "short": "千问办公",
+      "desc": "QwenWork Agent",
+      "color": "#2f9e44",
+      "icon": "assets/qwen.png",
+      "adapter": "qwen",
+      "note": "%APPDATA%/QwenWorkCN/data/agents.db"
+    },
+    {
+      "key": "qoder",
+      "name": "Qoder CN",
+      "short": "Qoder",
+      "desc": "Qoder CN · 编程 Agent",
+      "color": "#7c6cff",
+      "icon": "assets/qoder.png",
+      "adapter": "qoder",
+      "note": "~/.qoder-cn/projects/<项目>/<会话>.jsonl"
+    },
+    {
+      "key": "raccoon",
+      "name": "商汤小浣熊",
+      "short": "小浣熊",
+      "desc": "办公智能体 · 本地 Agent",
+      "color": "#ff7a1a",
+      "icon": "assets/raccoon.png",
+      "adapter": "raccoon",
+      "note": "%APPDATA%/office-raccoon/local-chat.sqlite3"
+    },
+    {
+      "key": "hermes",
+      "name": "Hermes",
+      "short": "Hermes",
+      "desc": "终端 Agent · 本地推理",
+      "color": "#3ddc84",
+      "icon": "assets/hermes.png",
+      "adapter": "hermes",
+      "note": "%LOCALAPPDATA%/hermes/state.db"
+    }
+  ]
+}

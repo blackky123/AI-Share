@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}} · {{SUBTITLE}}</title>
+<link rel="stylesheet" href="assets/home.css">
+<link rel="stylesheet" href="assets/home-light.css">
+</head>
+<body class="light-theme">
+
+<div class="veil" id="veil"><div class="veil-in"><span class="veil-k">{{TITLE_EN}}</span><span class="veil-y">{{YEAR}}</span><span class="veil-bar"><i></i></span></div></div>
+
+<header class="nav" id="nav">
+  <a class="brand" href="#top">
+    <span class="mark">A<span>Y</span><em>26</em></span>
+    <span class="bt"><b>{{TITLE}}</b><em>{{TITLE_EN}}</em></span>
+  </a>
+  <nav class="links" id="navLinks">
+    <a href="#overview">全景</a>
+    <a href="#agents">{{AGENT_NAV}}</a>
+    <a href="#matrix">对照</a>
+    <a href="#trend">轨迹</a>
+    <a href="#rhythm">节律</a>
+    <a href="#tools">工具</a>
+    <a href="#deep">深度</a>
+    <a href="#timeline">时间线</a>
+  </nav>
+  <div class="nav-r">
+    <span class="local"><i></i>本地离线 · {{EDITION}}</span>
+    <a class="nav-cta" href="prompts.html">提问检索 <span>↗</span></a>
+  </div>
+  <div class="progress" id="progress"></div>
+</header>
+
+<section class="hero" id="top">
+  <div class="hero-bg">
+    <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+    <div class="grid-lines"></div>
+    <div class="hero-glow" id="heroGlow"></div>
+    <div class="hero-ghost" id="ghost">{{YEAR}}</div>
+  </div>
+  <div class="hero-in">
+    <div class="hero-top">
+      <span>VOL. 01</span><i></i><span>{{EDITION}} EDITION</span><i></i><span>PRIVATE ARCHIVE</span>
+      <span class="hero-date" id="heroDate">—</span>
+    </div>
+    <div class="hero-main">
+      <div class="hero-copy">
+        <p class="kicker"><span class="kline"></span>THE ANNUAL AI REPORT · {{YEAR}}</p>
+        <h1 class="hero-title">{{YEAR}} AI 使用<br><span class="six">年度盘点</span></h1>
+        <p class="hero-lead">向 <span class="six">6</span> 个 AI，发问了</p>
+        <div class="hero-bignum">
+          <em class="hero-num">—</em>
+          <span>次<small>questions</small></span>
+        </div>
+        <p class="hero-sub" id="heroSub">—</p>
+        <div class="hero-cta">
+          <a class="btn primary" href="#overview">查看盘点 <span>↓</span></a>
+          <a class="btn ghost" href="prompts.html">查看全部 <b id="ctaTurns">—</b> 条提问 <span>↗</span></a>
+        </div>
+      </div>
+      <aside class="hero-card" data-reveal>
+        <div class="hc-head"><span>LOCAL ARCHIVE</span><span>本机档案</span></div>
+        <div class="hc-big"><b>—</b><span>天<br><em>10.18 — 12.29</em></span></div>
+        <div class="hc-rows">
+          <div><span>会话</span><b><i>—</i> 场</b></div>
+          <div><span>我的输入</span><b><i>—</i> 万字</b></div>
+          <div><span>工具调用</span><b><i>—</i> 次</b></div>
+          <div><span>思考块</span><b><i>—</i> 个</b></div>
+          <div><span>有效对话</span><b><i>—</i> 小时</b></div>
+          <div><span>活跃天数</span><b><i>—</i> 天</b></div>
+        </div>
+        <div class="hc-foot"><span class="dot-live"></span>数据来自本机只读提取</div>
+      </aside>
+    </div>
+    <div class="hero-foot">
+      <div class="plats" id="heroPlats"></div>
+      <a class="scroll-hint" href="#overview"><span>SCROLL</span><i></i></a>
+    </div>
+  </div>
+</section>
+
+<div class="ticker" aria-hidden="true"><div class="ticker-track" id="tickerTrack"></div></div>
+
+<main>
+
+<!-- 01 全景 -->
+<section class="sec" id="overview">
+  <div class="wrap">
+    <header class="ch" data-reveal>
+      <div class="ch-num">01</div>
+      <div class="ch-body">
+        <div class="ch-kick">OVERVIEW <i>/</i> 全景速览</div>
+        <h2>先看全局。</h2>
+      </div>
+      <p class="ch-side">{{PLATFORM_COUNT_CN}}个 Agent、一台 {{EDITION}} 本机、{{SPAN_DAYS_CN}}天。每一个数字都来自真实落盘的会话记录，口径见页脚。</p>
+    </header>
+    <div class="bento" id="kpis"></div>
+  </div>
+</section>
+
+<!-- 02 六端 -->
+<section class="sec" id="agents">
+  <div class="wrap">
+    <header class="ch" data-reveal>
+      <div class="ch-num">02</div>
+      <div class="ch-body">
+        <div class="ch-kick">{{AGENT_KICKER}} <i>/</i> {{AGENT_NAV}}拆解</div>
+        <h2 class="ch-one">多Agent使用，各有千秋</h2>
+      </div>
+      <p class="ch-side">按「我的提问」次数呈现。点击任意卡片，进入该平台按原生界面复刻的会话记录。</p>
+    </header>
+    <div class="agents" id="agentsGrid"></div>
+  </div>
+</section>
+
+<!-- 03 对照 -->
+<section class="sec" id="matrix">
+  <div class="wrap">
+    <header class="ch" data-reveal>
+      <div class="ch-num">03</div>
+      <div class="ch-body">
+        <div class="ch-kick">MATRIX <i>/</i> 横向对照</div>
+        <h2>放在一张表里看。</h2>
+      </div>
+      <p class="ch-side">提问、字数、时长、工具与思考块。每行数字最优的平台以亮色标出。</p>
+    </header>
+    <div class="panel table-wrap" data-reveal>
+      <table class="mx" id="table"></table>
+    </div>
+  </div>
+</section>
+
+<!-- 04 轨迹 -->
+<section class="sec" id="trend">
+  <div class="wrap">
+    <header class="ch" data-reveal>
+      <div class="ch-num">04</div>
+      <div class="ch-body">
+        <div class="ch-kick">MOMENTUM <i>/</i> 活跃趋势</div>
+        <h2>哪天问得最凶？</h2>
+      </div>
+      <p class="ch-side">按每条「我的提问」的本地日期聚合，堆叠显示{{PLATFORM_COUNT_CN}}个平台。悬停柱子查看当日各平台明细。</p>
+    </header>
+
+    <div class="panel chart-panel" data-reveal>
+      <div class="ph">
+        <div><h3>每日提问次数</h3><p>DAILY QUESTIONS · STACKED BY AGENT</p></div>
+        <div class="chips" id="dayChips"></div>
+      </div>
+      <div class="daily-wrap">
+        <div class="y-axis" id="dayAxis"></div>
+        <div class="daily-scroll">
+          <div class="daily" id="bars" data-anim="daily"></div>
+          <div class="daily-x" id="dayX"></div>
+        </div>
+      </div>
+      <div class="legend" id="legend"></div>
+    </div>
+
+    <div class="panel cal-card" data-reveal>
+      <div class="cal-head">
+        <div>
+          <h3>活跃日历</h3>
+          <p class="sub" id="heatSub">每列一周（周一在上），每格一天；颜色越深代表当日提问越多</p>
+        </div>
+        <div class="cal-legend"><span>少</span><i style="background:#1b1f27"></i><i style="background:#33461a"></i><i style="background:#4f6b20"></i><i style="background:#7a9c26"></i><i style="background:#a8cf2e"></i><i style="background:#d9ff43"></i><span>多</span></div>
+      </div>
+      <div class="cal-flex">
+        <div class="cal-main">
+          <div class="cal-months" id="calMonths"></div>
+          <div class="cal-body">
+            <div class="cal-wd"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+            <div class="cal-grid" id="heat"></div>
+          </div>
+          <div class="cal-axis" id="heatAxis"></div>
+        </div>
+        <div class="cal-stats" id="calStats"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 05 节律 -->
+<section class="sec" id="rhythm">
+  <div class="wrap">
+    <header class="ch" data-reveal>
+      <div class="ch-num">05</div>
+      <div class="ch-body">
+        <div class="ch-kick">RHYTHM <i>/</i> 作息画像</div>
+        <h2 class="ch-one">下午三点，是我的高峰。</h2>
+      </div>
+      <p class="ch-side">按每次「我的提问」的本地时间归属星期与小时，全部提问全覆盖、无补值。悬停格子看具体时段与次数。</p>
+    </header>
+    <div class="panel hm-card" data-reveal>
+      <div class="hm-flex">
+        <div class="hm-main">
+          <h3>星期 × 小时 · 提问热力</h3>
+          <p class="sub">行 = 周一到周日，列 = 0–23 时；「我的提问」落在哪个格子就计一次</p>
+          <div class="hm-body">
+            <div class="hm-days" id="hmDays"></div>
+            <div class="hm-grid" id="hmGrid"></div>
+          </div>
+          <div class="hm-hours" id="hmHours"></div>
+          <div class="hm-foot">
+            <div class="hm-legend"><span>少</span><i style="background:#1b1f27"></i><i style="background:#2a3a17"></i><i style="background:#3e571c"></i><i style="background:#597a21"></i><i style="background:#7c9e27"></i><i style="background:#a9ce2f"></i><i style="background:#d9ff43"></i><span>多</span></div>
+            <div class="hm-note" id="hmNote"></div>
+          </div>
+          <div class="hm-24">
+            <div class="hm-24h"><span>24 小时提问分布</span><em>HOURLY · 0—23</em></div>
+            <div class="hm-24bars" id="hm24"></div>
+          </div>
+        </div>
+        <div class="hm-side">
+          <div class="hm-title">时段分布</div>
+          <div class="period-bar" id="periodBar"></div>
+          <div class="period-legend" id="periodLegend"></div>
+          <div class="hm-kv" id="hmKv"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 06 工具与精力 -->
+<section class="sec" id="tools">
+  <div class="wrap">
+    <header class="ch" data-reveal>
+      <div class="ch-num">06</div>
+      <div class="ch-body">
+        <div class="ch-kick">TOOLKIT &amp; FOCUS <i>/</i> 工具与精力</div>
+        <h2 class="ch-one">拿什么干活，把力气花在哪。</h2>
+      </div>
+      <p class="ch-side">共 <b id="toolKinds">—</b> 种工具被调用；按会话所在项目文件夹聚合「我的提问」，共 <b id="groupCount">—</b> 个项目分组。</p>
+    </header>
+    <div class="two">
+      <div class="panel hb-panel" data-reveal>
+        <div class="ph"><div><h3>工具使用 Top 12</h3><p>TOOLS · STACKED BY AGENT</p></div></div>
+        <div class="hbars" id="toolBars" data-anim="bars"></div>
+        <div class="legend" id="toolLegend"></div>
+      </div>
+      <div class="panel hb-panel" data-reveal>
+        <div class="ph"><div><h3>精力投向 Top 12</h3><p>TOP PROJECTS / WORKSPACES</p></div></div>
+        <div class="hbars hbars-group" id="groupBars" data-anim="bars"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 07 深度 -->
+<section class="sec" id="deep">
+  <div class="wrap">
+    <header class="ch" data-reveal>
+      <div class="ch-num">07</div>
+      <div class="ch-body">
+        <div class="ch-kick">DEEP DIVES <i>/</i> 深度与形态</div>
+        <h2>聊得最深的十场。</h2>
+      </div>
+      <p class="ch-side">按单场提问次数排序，点击任意一行直达对应平台的会话原文；下方看单场聊多深、单次说多长。</p>
+    </header>
+    <div class="top-list" id="topList" data-reveal></div>
+
+    <div class="two two-even">
+      <div class="panel vb-panel" data-reveal>
+        <div class="ph"><div><h3>单场会话的提问次数</h3><p>TURNS PER SESSION</p></div></div>
+        <p class="sub" id="turnSub">—</p>
+        <div class="vbars" id="turnDist" data-anim="vbars"></div>
+      </div>
+      <div class="panel vb-panel" data-reveal>
+        <div class="ph"><div><h3>单次提问的字数</h3><p>PROMPT LENGTH</p></div></div>
+        <p class="sub" id="lenSub">—</p>
+        <div class="vbars" id="lenDist" data-anim="vbars"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 08 时间线 -->
+<section class="sec" id="timeline">
+  <div class="wrap">
+    <header class="ch" data-reveal>
+      <div class="ch-num">08</div>
+      <div class="ch-body">
+        <div class="ch-kick">TIMELINE <i>/</i> 平台活跃时间线</div>
+        <h2>谁来了，谁走了。</h2>
+      </div>
+      <p class="ch-side">每个平台首次 → 末次使用区间、活跃天数与提问量。横轴为本年度首次提问至最后一次提问。</p>
+    </header>
+    <div class="panel gantt-panel" data-reveal>
+      <div class="gantt" id="gantt" data-anim="gantt"></div>
+      <div class="gt-axis" id="ganttAxis"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 09 明细 -->
+<section class="sec" id="index">
+  <div class="wrap">
+    <header class="ch" data-reveal>
+      <div class="ch-num">09</div>
+      <div class="ch-body">
+        <div class="ch-kick">ARCHIVE <i>/</i> 明细入口</div>
+        <h2>回到原始记录。</h2>
+      </div>
+      <p class="ch-side">总览之外，所有提问与{{AGENT_NAV}}会话原文都可逐条检索、回看。</p>
+    </header>
+    <div class="panel archive" data-reveal>
+      <a class="arch-main" href="prompts.html">
+        <span class="arch-k">ALL PROMPTS · 可检索</span>
+        <b id="pcount">查看全部提问</b>
+        <span class="arch-go">打开提问检索 <i>↗</i></span>
+      </a>
+      <div class="arch-side" id="agentlinks"></div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-head" data-reveal>
+      <div class="foot-mark">AY<span>26</span></div>
+      <div>
+        <h4>口径与数据来源</h4>
+        <p>{{TITLE_EN}} · {{EDITION}} EDITION · 本地离线生成，不联网、不上传</p>
+      </div>
+      <div class="foot-upd" id="updated">—</div>
+    </div>
+    <div class="foot-body" id="foot"></div>
+  </div>
+</footer>
+
+<div class="tip" id="tip"></div>
+
+<script src="assets/agents.js"></script>
+<script src="data/stats.js"></script>
+<script src="assets/home.js"></script>
+</body>
+</html>
